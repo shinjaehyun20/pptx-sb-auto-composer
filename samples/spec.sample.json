@@ -1,0 +1,130 @@
+{
+  "project": {
+    "name": "고객 문의 센터",
+    "version": "1.0",
+    "description": "고객의 문의 접수와 상담원의 배정·답변 처리"
+  },
+  "screens": [
+    {
+      "id": "FO-01",
+      "name": "내 문의",
+      "type": "FO",
+      "description": "고객이 접수한 문의와 답변 상태를 조회한다.",
+      "layout": "",
+      "components": [
+        {"id": "status", "type": "tabs", "label": "전체 · 처리 중 · 완료", "description": "문의 상태 필터", "grid": {"col": 1, "row": 1, "span": 8}},
+        {"id": "new", "type": "button", "label": "문의하기", "description": "문의 작성 열기", "grid": {"col": 9, "row": 1, "span": 4}},
+        {"id": "tickets", "type": "list", "label": "문의 목록", "description": "최신 접수순", "grid": {"col": 1, "row": 2, "span": 12, "rowSpan": 2}}
+      ],
+      "fields": [
+        {"name": "상태", "type": "선택", "required": false, "validation": "전체·처리 중·완료 중 선택"}
+      ],
+      "events": [
+        {"trigger": "문의하기", "action": "작성 화면 열기", "target": "FO-02"},
+        {"trigger": "문의 선택", "action": "문의 상세 열기", "target": "FO-03"}
+      ],
+      "notes": ["본인 문의만 표시한다."]
+    },
+    {
+      "id": "FO-02",
+      "name": "문의 작성",
+      "type": "FO",
+      "description": "고객이 제목과 내용을 입력해 새 문의를 접수한다.",
+      "layout": "SBC FO",
+      "components": [
+        {"id": "subject", "type": "input", "label": "제목", "description": "문의 요약", "grid": {"col": 1, "row": 1, "span": 12}},
+        {"id": "body", "type": "input", "label": "내용", "description": "문의 상세 내용", "grid": {"col": 1, "row": 2, "span": 12, "rowSpan": 2}},
+        {"id": "submit", "type": "button", "label": "접수", "description": "새 문의 저장", "grid": {"col": 8, "row": 4, "span": 5}}
+      ],
+      "fields": [
+        {"name": "제목", "type": "문자", "required": true, "validation": "공백 제외 1~40자"},
+        {"name": "내용", "type": "문자", "required": true, "validation": "10~1,000자"}
+      ],
+      "events": [
+        {"trigger": "접수 성공", "action": "접수 번호 발급 후 상세 열기", "target": "FO-03"}
+      ],
+      "notes": []
+    },
+    {
+      "id": "FO-03",
+      "name": "문의 상세",
+      "type": "FO",
+      "description": "접수 내용과 공개된 상담원 답변을 확인한다.",
+      "layout": "",
+      "components": [
+        {"id": "history", "type": "list", "label": "문의 및 답변", "description": "등록 시간순", "grid": {"col": 1, "row": 1, "span": 12, "rowSpan": 2}},
+        {"id": "back", "type": "button", "label": "목록", "description": "내 문의로 복귀", "grid": {"col": 1, "row": 3, "span": 4}}
+      ],
+      "fields": [
+        {"name": "접수 번호", "type": "문자", "required": true, "validation": "본인 소유 번호"}
+      ],
+      "events": [
+        {"trigger": "목록", "action": "내 문의 열기", "target": "FO-01"}
+      ],
+      "notes": ["미답변 문의에는 접수 내용만 표시한다."]
+    },
+    {
+      "id": "BO-01",
+      "name": "문의 대기열",
+      "type": "BO",
+      "description": "상담원이 신규 문의를 검색하고 배정 대상을 선택한다.",
+      "layout": "SBC BO",
+      "components": [
+        {"id": "query", "type": "input", "label": "접수 번호 검색", "description": "번호로 필터링", "grid": {"col": 1, "row": 1, "span": 8}},
+        {"id": "queue", "type": "table", "label": "배정 대기 문의", "description": "접수 번호·제목·상태", "grid": {"col": 1, "row": 2, "span": 12, "rowSpan": 2}}
+      ],
+      "fields": [
+        {"name": "접수 번호", "type": "문자", "required": false, "validation": "숫자 8자리"}
+      ],
+      "events": [
+        {"trigger": "미배정 문의 선택", "action": "배정 창 열기", "target": "BO-02"}
+      ],
+      "notes": []
+    },
+    {
+      "id": "BO-02",
+      "name": "담당자 배정",
+      "type": "BO",
+      "description": "선택한 문의를 담당 상담원에게 배정한다.",
+      "layout": "",
+      "components": [
+        {"id": "assignment", "type": "popup", "label": "담당자 선택", "description": "배정 가능한 상담원", "grid": {"col": 2, "row": 1, "span": 10, "rowSpan": 2}},
+        {"id": "assign", "type": "button", "label": "배정", "description": "담당자 확정", "grid": {"col": 8, "row": 3, "span": 4}}
+      ],
+      "fields": [
+        {"name": "담당자", "type": "선택", "required": true, "validation": "활성 상담원 1명"}
+      ],
+      "events": [
+        {"trigger": "배정 완료", "action": "문의 처리 화면 열기", "target": "BO-03"}
+      ],
+      "notes": ["다른 상담원이 먼저 배정하면 새로 고친다."]
+    },
+    {
+      "id": "BO-03",
+      "name": "문의 답변",
+      "type": "BO",
+      "description": "담당 상담원이 답변을 등록하고 문의를 완료 처리한다.",
+      "layout": "",
+      "components": [
+        {"id": "reply", "type": "input", "label": "답변 내용", "description": "고객 공개 답변", "grid": {"col": 1, "row": 1, "span": 12, "rowSpan": 2}},
+        {"id": "publish", "type": "button", "label": "답변 등록", "description": "답변 공개 및 완료", "grid": {"col": 7, "row": 3, "span": 6}}
+      ],
+      "fields": [
+        {"name": "답변", "type": "문자", "required": true, "validation": "10~2,000자"}
+      ],
+      "events": [
+        {"trigger": "등록 성공", "action": "상태 변경 후 대기열 열기", "target": "BO-01"}
+      ],
+      "notes": ["공개 답변은 고객의 문의 상세에 표시된다."]
+    }
+  ],
+  "flows": [
+    {"from": "FO-01", "to": "FO-02", "trigger": "문의하기"},
+    {"from": "FO-01", "to": "FO-03", "trigger": "문의 선택"},
+    {"from": "FO-02", "to": "FO-03", "trigger": "접수 성공"},
+    {"from": "FO-03", "to": "FO-01", "trigger": "목록"},
+    {"from": "BO-01", "to": "BO-02", "trigger": "미배정 문의 선택"},
+    {"from": "BO-02", "to": "BO-03", "trigger": "배정 완료"},
+    {"from": "BO-03", "to": "BO-01", "trigger": "등록 성공"}
+  ]
+}
