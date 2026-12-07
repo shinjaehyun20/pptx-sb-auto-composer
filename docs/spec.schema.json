@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "화면설계서 스펙",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project", "screens", "flows"],
+  "properties": {
+    "$schema": {"type": "string", "description": "편집기용 스키마 경로"},
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"$ref": "#/$defs/text"},
+        "version": {"type": "string"},
+        "description": {"type": "string"}
+      }
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/screen"}
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "trigger"],
+        "properties": {
+          "from": {"$ref": "#/$defs/text"},
+          "to": {"$ref": "#/$defs/text"},
+          "trigger": {"$ref": "#/$defs/text"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "name", "type", "description", "layout",
+        "components", "fields", "events", "notes"
+      ],
+      "properties": {
+        "id": {"$ref": "#/$defs/text", "description": "문서 내 고유 화면 ID"},
+        "name": {"$ref": "#/$defs/text"},
+        "type": {"enum": ["FO", "BO"]},
+        "description": {"type": "string"},
+        "layout": {"type": "string", "description": "템플릿 레이아웃 이름. 자동 선택 시 빈 문자열"},
+        "components": {"type": "array", "items": {"$ref": "#/$defs/component"}},
+        "fields": {"type": "array", "items": {"$ref": "#/$defs/field"}},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+        "notes": {"type": "array", "items": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "label", "grid"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text", "description": "화면 내 고유 컴포넌트 ID"},
+        "type": {"enum": ["button", "input", "list", "table", "popup", "tabs"]},
+        "label": {"$ref": "#/$defs/text"},
+        "description": {"type": "string"},
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["col", "row", "span"],
+          "properties": {
+            "col": {"type": "integer", "minimum": 1, "maximum": 12},
+            "row": {"type": "integer", "minimum": 1},
+            "span": {"type": "integer", "minimum": 1, "maximum": 12},
+            "rowSpan": {"type": "integer", "minimum": 1, "default": 1}
+          }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "required", "validation"],
+      "properties": {
+        "name": {"$ref": "#/$defs/text"},
+        "type": {"$ref": "#/$defs/text"},
+        "required": {"type": "boolean"},
+        "validation": {"type": "string"}
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trigger", "action"],
+      "properties": {
+        "trigger": {"$ref": "#/$defs/text"},
+        "action": {"$ref": "#/$defs/text"},
+        "target": {"$ref": "#/$defs/text", "description": "이동할 화면 ID"}
+      }
+    }
+  }
+}

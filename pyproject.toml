@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pptx-sb-auto-composer"
+version = "0.1.0"
+description = "Compile a structured screen specification and a PowerPoint master into an editable screen design deck"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["python-pptx>=1.0.2,<2", "jsonschema>=4.18,<5"]
+
+[project.optional-dependencies]
+test = ["pytest>=7,<10"]
+
+[project.scripts]
+sbc = "sbc.cli:main"
+
+[tool.setuptools]
+packages = ["sbc", "sbc._schemas"]
+
+[tool.setuptools.package-dir]
+"sbc._schemas" = "docs"
+
+[tool.setuptools.package-data]
+"sbc._schemas" = ["spec.schema.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
