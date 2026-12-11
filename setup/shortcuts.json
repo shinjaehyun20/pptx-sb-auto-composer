@@ -1,0 +1,9 @@
+[
+  {
+    "name": "화면설계 스토리보드",
+    "target": "run.bat",
+    "arguments": "",
+    "icon": "",
+    "workingDirectory": "."
+  }
+]
